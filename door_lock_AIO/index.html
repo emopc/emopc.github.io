@@ -1,174 +1,34 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
+<!doctype html>
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <title>人臉解鎖</title>
-  <style>
-    /* justify-content：x軸   align-items：y軸    flex-direction：排列方式 */
-    body {
-      margin: 0;
-      padding: 0;
-      width: 100vw;       
-      height: 100vh;      
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      font-family: "微軟正黑體", "黑體-繁", sans-serif;
-      font-size: 40px;
-      background :darkgrey;
-    }
-    
-    canvas {
-      position: absolute;
-      /*position:relative;*/
-    }
-
-    /* 顯示文字 */
-    #connDiv{
-      display:none;
-      font-family: "微軟正黑體";
-      font-weight:bold;
-      font-size: 5vmin;
-      color: rgb(0, 0, 0);
-      text-shadow: -1px -1px 0  rgb(255, 255, 255);
-      margin: 0;
-      padding: 20px;
-    }
-
-    #identify{
-      font-size: 40px;
-      /*width: 10em;*/
-      height: 2em;
-      display:none;
-    }
-
-    #inputVideo{
-      display:none;
-      max-height: 80%;  
-      max-width: 80%;
-    }
-
-
-
-    button#connBtn{
-      outline:0; 
-      font-size:1em;
-      font-weight:600;  
-      max-width: 40%;   /*40%*/
-      background:rgb(19, 107, 240);
-      border:none;
-      width: 35vw;
-      transition:all .3s ease-out; 
-      border-radius: 100%;
-      box-shadow:inset 0 -8px 0 0 rgba(0,0,0,.2),
-        1px 1px 0 0 #25576f,
-        2px 2px 0 0 #25576f,
-        3px 3px 0 0 #25576f,
-        4px 4px 0 0 #25576f,
-        5px 5px 0 0 #25576f,
-        6px 6px 0 0 #25576f,
-        7px 7px 0 0 #25576f,
-        8px 8px 0 0 #25576f,
-        9px 9px 0 0 #25576f,
-        10px 10px 0 0 #25576f,
-        11px 11px 0 0 #25576f,
-        12px 12px 0 0 #25576f;
-    }
-    button#connBtn:hover{
-      box-shadow:inset 0 -8px 0 0 rgba(0,0,0,.2),
-        1px 1px 0 0 #057eb6,
-        2px 2px 0 0 #057eb6,
-        3px 3px 0 0 #057eb6,
-        4px 4px 0 0 #057eb6,
-        5px 5px 0 0 #057eb6,
-        6px 6px 0 0 #057eb6,
-        7px 7px 0 0 #057eb6,
-        8px 8px 0 0 #057eb6,
-        9px 9px 0 0 #057eb6,
-        10px 10px 0 0 #057eb6,
-        11px 11px 0 0 #057eb6,
-        12px 12px 0 0 #057eb6;
-    }
-    button#connBtn:active{
-      color:#222;
-      box-shadow:inset 0 -4px 0 0 rgba(0,0,0,.2),
-        1px 1px 0 0 #25576f,
-        2px 2px 0 0 #25576f,
-        3px 3px 0 0 #25576f,
-        4px 4px 0 0 #25576f,
-        5px 5px 0 0 #25576f;
-    }
-
-    #connBtnImg{
-      position:relative;
-      width: 10vw;       
-      height: 10vh;
-      display:inline;  
-    }
-
-    #mask{
-      width: 100vw;
-      height: 100vh;
-      background-color: #000;
-      background: rgba(0, 0, 0, 0.9);
-      position:absolute;
-      display:none;
-    }
-
-    #loadImg{
-      max-height: 50%;  
-      max-width: 50%;
-      position:absolute;
-      display:none;
-    }
-
-    #loadBLE{
-      max-height: 50%;  
-      max-width: 50%;
-      position:absolute;
-      display:none;
-    }
-
-    #identify{
-      font-family: "微軟正黑體";
-      font-size: 5vmin;
-      margin-top: 2vh;
-      margin-bottom: 15vh;
-    }
-
-    #inputtext{
-      font-size: 4vmin;
-      height: 5vh;
-      width: 50vw;
-      max-width: 90vw;
-      margin-top: 5vh;
-      margin-bottom: 5vh;
-      text-align:center;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAB15 人臉辨識｜Adafruit IO</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#172b40;font:16px/1.5 'Microsoft JhengHei',system-ui,sans-serif}main{max-width:720px;margin:auto;padding:24px 16px}h1{font-size:clamp(24px,5vw,34px);margin:0 0 4px}h2{font-size:19px;margin:0 0 16px}p{margin:6px 0 14px}.sub,.hint{color:#526377}.hint{font-size:14px}.panel{background:white;border:1px solid #d6e0eb;border-radius:14px;padding:20px;margin:16px 0}label{display:block;font-weight:700;margin:12px 0 5px}input{width:100%;font:inherit;padding:10px;border:1px solid #9caec1;border-radius:7px}button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;background:#1265c9;color:white}button:disabled{opacity:.45;cursor:default}.secondary{background:#e8edf3;color:#263d54}.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.status{white-space:pre-wrap;background:#edf4fc;border-left:4px solid #1265c9;padding:12px;overflow-wrap:anywhere}.status[data-kind=error]{background:#fff0ee;border-color:#b42318}.status[data-kind=ok]{background:#e9f6ef;border-color:#18834c}#stage{position:relative;max-width:100%;margin:auto;line-height:0}video{display:block;width:100%;height:auto;border-radius:8px}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} [hidden]{display:none!important}.pill{font-size:13px;color:#526377}footer{font-size:13px;color:#526377}
+</style>
+<script defer src="./face-api.min.js"></script>
+<script defer src="./script.js?v=lab15-aio-1"></script>
 </head>
-
-<script defer  src="face-api.min.js"></script>
-<script defer  src="script.js"></script>
-<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
-
-<body>
-  <!--   -->
-  <div id="mask"></div>
-  <img  id="loadImg"src="loadModel.gif">
-  <img  id="loadBLE"src="waitBLE.gif">
-  <button id="connBtn"><image id="connBtnImg" src="BLE.png"></button>
-  <!--  &quot; 代表雙引號 -->
-  <input id="inputtext" type="text" name="欄位名稱" placeholder="以逗號隔開輸入人名">
-  <p id="connDiv">目前連線裝置名稱：<span id="deviceName"></span></p>
-  
-  <video id="inputVideo"  autoplay muted></video>
-  <button id="identify" >辨識按鈕</button>
-</body>
-
-
-</html>
+<body><main>
+<header><h1>LAB15 AI 熟人辨識</h1><p class="sub">Adafruit IO 版本 · ESP32 課堂模型實驗</p></header>
+<section class="panel">
+<h2>1. 輸入設定</h2>
+<label for="inputtext">熟人名稱（依 ESP32 name_list 順序）</label>
+<input id="inputtext" value="Chuan,cplo,Teddy" autocomplete="off" spellcheck="false">
+<p class="hint">目前順序已配合你提供的 ESP32 程式。請勿任意調換。</p>
+<label for="aioUser">Adafruit IO 使用者名稱</label>
+<input id="aioUser" value="emopc" autocomplete="off" spellcheck="false">
+<label for="aioKey">Adafruit IO API Key</label>
+<input id="aioKey" type="password" placeholder="輸入你自己的新金鑰" autocomplete="off" spellcheck="false">
+<p class="hint">頻道：door。金鑰只在本次頁面使用，不寫入 GitHub 或瀏覽器儲存空間。</p>
+<div class="buttons"><button id="start">開始辨識／開啟攝影機</button><button id="stop" class="secondary" disabled>停止攝影機</button></div>
+</section>
+<section class="panel"><h2>2. 辨識與傳送</h2>
+<div id="status" class="status" role="status" aria-live="polite">請先輸入自己的 API Key，並按開始辨識。</div>
+<div id="cameraPanel" hidden><div id="stage"><video id="inputVideo" autoplay muted playsinline></video><canvas id="overlay"></canvas></div></div>
+<div class="buttons"><button id="identify" disabled>辨識按鈕</button></div>
+<p id="result" aria-live="polite"></p>
+<p class="hint">每次按下只辨識一次。僅有一張臉且距離小於 0.5 時才送出熟人結果；未知人臉不觸發模型。請只使用已同意的測試照片，勿用於實際門禁。</p></section>
+<footer>本頁為依原始 door_lock 程式改寫的課堂示範版，非老師原版。攝影機畫面在本機瀏覽器處理，只傳送數值至 Adafruit IO。</footer>
+</main></body></html>
